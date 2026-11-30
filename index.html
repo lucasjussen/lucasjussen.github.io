@@ -197,7 +197,11 @@
   .eval .fine{margin-top:8px}
 
 
-  /* ---------- Conciliador (projeto público) ---------- */
+  /* ---------- Extrator de pagamentos (projeto próprio) ---------- */
+  .pg-term{border:1px solid var(--rule2);border-radius:14px;background:var(--black);overflow:hidden}
+  .pg-term .nv-bar span{margin-left:6px;font:12px var(--m);color:var(--grey)}
+  .pg-term pre{margin:0;padding:14px 16px 16px;font:12.5px/1.6 var(--m);color:#d6d3cc;white-space:pre;overflow-x:auto}
+  .pg-term .ok{color:#7fd18b}.pg-term .bad{color:#ff7a6b}.pg-term .hd{color:var(--paper);font-weight:500}.pg-term .q{color:var(--grey)}
   .cc-shot{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:#fff;transition:border-color .25s}
   .cc-shot:hover{border-color:var(--red)}
   .cc-shot img{display:block;width:100%;height:auto}
@@ -569,39 +573,52 @@
 
   <div class="gap"></div>
 
-  <!-- 4a. projeto público: Conciliador -->
-  <div class="stop l">
-    <section class="node" id="n-conc" data-node="Conciliador de faturamento com IA" style="--w:1040px">
+  <!-- 4a. projeto próprio: extrator de pagamentos -->
+    <section class="node" id="n-pag" data-node="Extrator de pagamentos com IA" style="--w:1040px">
       <span class="port in"></span>
       <div class="node-head">
         <span class="node-ico"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>
-        <div><div class="node-name">Conciliador de faturamento com IA</div><div class="node-type">projeto público, 6 fases</div></div>
+        <div><div class="node-name">Extrator de pagamentos com IA</div><div class="node-type">projeto próprio, medido por eval</div></div>
         <span class="status"><span class="w">aguardando</span><span class="d">executado</span></span>
       </div>
       <div class="node-body">
         <div class="nv-grid">
           <div>
-            <p class="nv-kick">Contrato × nota fiscal × pagamento</p>
-            <h2>A conta é do SQL. A IA entra só onde a regra não alcança.</h2>
-            <p class="prose">Confere o faturamento recorrente de uma empresa de serviços: nota faltando, valor errado, pagamento a menor, inadimplência. Regras em SQL acham os erros; nos pagamentos ambíguos, um agente investiga e propõe a ligação, e só grava depois que uma pessoa aprova.</p>
+            <p class="nv-kick">E-mail de pagamento → dados no banco</p>
+            <h2>A IA lê o e-mail. Quem diz de quem é o pagamento é o banco.</h2>
+            <p class="prose">Lê e-mails de clientes avisando pagamentos e grava os dados no PostgreSQL. A API do Claude extrai valor, competência e motivo de diferença em JSON; o cliente é identificado pelo domínio do remetente, nunca pelo nome que a IA leu no texto.</p>
             <div class="nv-nums">
-              <div><b>100%</b><span>de precisão com o agente; só com regras, 64%</span></div>
-              <div><b>30/30</b><span>casos certos na avaliação do agente</span></div>
-              <div><b>12/12</b><span>ataques de prompt injection barrados</span></div>
+              <div><b>100%</b><span>de acerto por campo no eval, depois da correção</span></div>
+              <div><b>62%</b><span>na primeira rodada: a falha era de formato, não de leitura</span></div>
+              <div><b>8</b><span>e-mails de teste com armadilhas reais</span></div>
             </div>
             <ol class="cc-flow">
-              <li><span><b>Regras em SQL</b> acham 100% dos 25 erros plantados na base de teste.</span></li>
-              <li><span><b>Agente LangGraph</b> investiga os casos ambíguos com consultas ao banco e pausa para aprovação humana; o Redis guarda a pausa e o Langfuse rastreia cada passo.</span></li>
-              <li><span><b>E-mails e PDFs de clientes</b> são lidos pelo Claude Haiku e conferidos contra o contrato, nunca aceitos de olhos fechados.</span></li>
-              <li><span><b>Integração</b>: API em FastAPI, servidor MCP e n8n rodando a conciliação toda manhã com resumo por e-mail.</span></li>
-              <li><span><b>Painel no Power BI</b> com valor em risco, histórico diário e faixas de atraso, lendo o mesmo número da API.</span></li>
+              <li><span><b>Domínio do remetente</b> consultado no banco antes de chamar a IA: a checagem gratuita vem antes da que custa tokens.</span></li>
+              <li><span><b>Domínio desconhecido</b> vai para revisão humana. O sistema não chuta o cliente, e um remetente estranho pode ser golpe.</span></li>
+              <li><span><b>Claude Haiku</b> extrai valor, competência e motivo em JSON, inclusive de "2,5 mil", "09/2026" e "mês passado".</span></li>
+              <li><span><b>Saída blindada</b>: resposta cortada pelo limite de tokens ou JSON inválido vão para revisão, sem derrubar o programa.</span></li>
+              <li><span><b>Gravação idempotente</b>: chave única e ON CONFLICT, então o mesmo e-mail processado duas vezes não duplica.</span></li>
             </ol>
-            <div class="nv-tags" style="margin-top:20px"><span>Python</span><span>PostgreSQL</span><span>LangGraph</span><span>Redis</span><span>Claude API</span><span>Langfuse</span><span>FastAPI</span><span>MCP</span><span>n8n</span><span>Power BI</span><span>Docker</span></div>
+            <div class="nv-tags" style="margin-top:20px"><span>Python</span><span>Claude API</span><span>PostgreSQL</span><span>SQL</span><span>Docker</span><span>Evals</span></div>
           </div>
           <div class="nv-side">
-            <a class="cc-shot" href="img/conciliador/painel.webp" target="_blank" rel="noopener"><img src="img/conciliador/painel.webp" alt="Painel no Power BI: R$ 45.186,23 em risco, 39 divergências, 16 clientes afetados, gráfico do risco por dia, por tipo, tabela de clientes e notas vencidas por faixa de atraso" width="1160" height="634" loading="lazy"></a>
-            <p class="nv-shots-cap">Painel no Power BI, com dados fictícios. 13 notas vencidas somam 55% do risco, e 7 delas passam de 60 dias.</p>
-            <div class="nv-actions" style="margin-top:16px"><a class="btn ghost sm" href="https://github.com/lucasjussen/conciliador-ia" target="_blank" rel="noopener">Ver código e resultados no GitHub</a></div>
+            <div class="pg-term" role="img" aria-label="Saída do eval: 8 casos, 100% de acerto em valor, competência e motivo, nenhum erro de formato">
+              <div class="nv-bar"><i></i><i></i><i></i><span>py eval_extracao.py</span></div>
+<pre><span class="q">Rodando 8 casos com claude-haiku...</span>
+
+<span class="ok">ok</span> valor  <span class="ok">ok</span> competência  <span class="ok">ok</span> motivo  <span class="q">| pago a menor</span>
+<span class="ok">ok</span> valor  <span class="ok">ok</span> competência  <span class="ok">ok</span> motivo  <span class="q">| 2,5 mil</span>
+<span class="ok">ok</span> valor  <span class="ok">ok</span> competência  <span class="ok">ok</span> motivo  <span class="q">| fatura x pago</span>
+<span class="ok">ok</span> valor  <span class="ok">ok</span> competência  <span class="ok">ok</span> motivo  <span class="q">| mês passado</span>
+<span class="q">...</span>
+
+<span class="hd">===== RESULTADO =====</span>
+valor         8/8  (100%)   <span class="q">antes: 5/8</span>
+competência   8/8  (100%)   <span class="q">antes: 5/8</span>
+motivo        8/8  (100%)   <span class="q">antes: 5/8</span>
+erro formato  0/8           <span class="bad">antes: 3/8</span></pre>
+            </div>
+            <p class="nv-shots-cap">Saída do eval: 8 e-mails com resposta conhecida. Na primeira rodada, 3 respostas vieram com o JSON embrulhado em bloco de código; uma função de limpeza levou tudo a 100%.</p>
           </div>
         </div>
       </div>
@@ -776,12 +793,12 @@
       </div>
       <div class="node-body">
         <dl class="tools">
-          <div><dt>IA</dt><dd>API do Claude, LangGraph, agentes com ferramentas, human-in-the-loop, RAG, embeddings, evals e MCP</dd></div>
+          <div><dt>IA</dt><dd>API do Claude, saída estruturada em JSON, agentes com ferramentas, human-in-the-loop, RAG, embeddings e evals</dd></div>
           <div><dt>Automação</dt><dd>n8n self-hosted, webhooks, APIs REST, Microsoft Graph, APIs da Meta e Bitrix24</dd></div>
           <div><dt>Dados</dt><dd>PostgreSQL, pgvector, Supabase, SQL, Power BI, Google Sheets e Apps Script</dd></div>
-          <div><dt>Infraestrutura</dt><dd>Docker, Redis, Langfuse, FastAPI, Ollama, VPS Linux e Git</dd></div>
+          <div><dt>Infraestrutura</dt><dd>Docker, Ollama, VPS Linux e Git</dd></div>
           <div><dt>Linguagens</dt><dd>JavaScript, SQL, PowerShell e Python</dd></div>
-          <div><dt>Próximos passos</dt><dd>Testar o conciliador com extratos reais anonimizados</dd></div>
+          <div><dt>Próximos passos</dt><dd>RAG da Reforma Tributária com Cloudflare Workers AI e Vectorize</dd></div>
         </dl>
         <p class="sub">Certificados da Claude Academy (Anthropic), novembro de 2026</p>
         <ul class="certs">
@@ -871,7 +888,7 @@ const KB = [
   { id:"projetos", k:["automatiz","projeto","fez","criou","construiu","exemplo","producao","entreg","resultado","ganho","portfolio","trabalhos"],
     a:`<p>Alguns dos que mais geraram resultado:</p>
        <ul>
-         <li><b>Conciliador de faturamento com IA</b> (projeto público): regras em SQL, agente LangGraph com aprovação humana, evals de custo e segurança e painel no Power BI.</li>
+         <li><b>Extrator de pagamentos com IA</b> (projeto próprio): lê e-mails de pagamento, extrai os dados com o Claude e grava no PostgreSQL, com eval de 62% para 100% de acerto.</li>
          <li><b>Conferência documental com IA</b>: lê e-mails, extrai os PDFs e confere os valores com a API do Claude. Devolveu cerca de <b>3 dias de trabalho por ciclo</b> ao jurídico.</li>
          <li><b>Banco de horas</b>: criado do zero. Pipeline diário em n8n; cada funcionário passou a consultar o próprio saldo.</li>
          <li><b>Bot de chamados de TI</b>: comando <span class="tag">/chamado</span> no chat, fila centralizada e status visível para a coordenação.</li>
@@ -881,12 +898,11 @@ const KB = [
        </ul>
        <p>Pergunte sobre qualquer um deles.</p>` },
 
-  { id:"conciliador", k:["concilia","faturamento","langgraph","redis","langfuse","fastapi","mcp","power bi","powerbi","human in the loop","aprovacao humana","prompt injection","injection","nota fiscal","inadimpl"],
-    a:`<p>O <b>Conciliador de faturamento com IA</b> confere contrato × nota fiscal × pagamento. Regras em SQL acham os erros (100% dos 25 plantados) e a IA só entra onde não existe regra clara.</p>
-       <p>Nos pagamentos ambíguos, um <b>agente LangGraph</b> consulta o banco, propõe a ligação e pausa para uma pessoa aprovar; o Redis guarda a pausa e o Langfuse rastreia. Com ele, a precisão foi de 64% para 100%. E-mails de clientes são lidos pelo Claude Haiku e conferidos contra o contrato: <b>12 de 12 ataques de prompt injection</b> foram barrados, com custo medido por caso.</p>
-       <p>Tem API em FastAPI, servidor MCP, n8n rodando todo dia e um painel no Power BI.</p>
-       <p class="tag">Python · PostgreSQL · LangGraph · Redis · Claude · Langfuse · FastAPI · MCP · n8n · Power BI</p>
-       <p>Código e resultados no <a href="https://github.com/lucasjussen/conciliador-ia" target="_blank" rel="noopener">GitHub</a>.</p>` },
+  { id:"pagamentos", k:["extrator","pagamento","comprovante","concilia","idempot","on conflict","duplica","dominio","remetente","revisao humana","json","saida estruturada","haiku"],
+    a:`<p>O <b>Extrator de pagamentos com IA</b> lê e-mails de clientes avisando pagamentos e grava os dados no PostgreSQL. A API do Claude extrai valor, competência e motivo de diferença em JSON.</p>
+       <p>O cliente é identificado pelo <b>domínio do remetente</b>, consultado no banco antes de chamar a IA, nunca pelo nome que a IA leu. Domínio desconhecido vai para revisão humana, e a gravação é idempotente: o mesmo e-mail não duplica.</p>
+       <p>Medi a extração com um <b>eval de 8 e-mails</b> com armadilhas ("2,5 mil", "mês passado", fatura x valor pago). Começou em 62% porque a IA às vezes embrulhava o JSON em bloco de código; corrigi e cheguei a <b>100%</b>.</p>
+       <p class="tag">Python · Claude API · PostgreSQL · SQL · Docker · Evals</p>` },
 
   { id:"conferencia", k:["conferencia","document","pdf","valores","financeir","claude api","3 dias","tres dias"],
     a:`<p>O jurídico conferia valores de documentos financeiros na mão. Montei um fluxo que lê a caixa de e-mail via Microsoft Graph, extrai os PDFs, manda para a API do Claude conferir e registra cada caso no CRM.</p>
@@ -923,8 +939,7 @@ const KB = [
        <p>Resultado: fim do controle manual e nenhum candidato sem retorno.</p>` },
 
   { id:"sdr", k:["sdr","painel","dashboard","supabase","ranking","remarketing"],
-    a:`<p>Para a gestão acompanhar os SDRs, sincronizei a planilha deles com um PostgreSQL (Supabase) via n8n, criei uma API por webhook e um painel web com ranking e filtros. A gestão passou a ver a operação em tempo real, sem consolidar planilhas.</p>
-       <p>No Conciliador também montei um painel no Power BI lendo visões do PostgreSQL.</p>` },
+    a:`<p>Para a gestão acompanhar os SDRs, sincronizei a planilha deles com um PostgreSQL (Supabase) via n8n, criei uma API por webhook e um painel web com ranking e filtros. A gestão passou a ver a operação em tempo real, sem consolidar planilhas.</p>` },
 
   { id:"crm", k:["crm","omnichannel","prospec","whatsapp","instagram","meta"],
     a:`<p>Projetei e desenvolvi um CRM que une Instagram, WhatsApp e e-mail em um único funil para 40 SDRs, com n8n, Bitrix24, APIs da Meta e a API do Claude.</p>
@@ -932,15 +947,15 @@ const KB = [
 
   { id:"stack", k:["ferramenta","stack","tecnolog","usa","sabe","n8n","api","integra","webhook","docker","excel","sheets","apps script"],
     a:`<ul>
-         <li><b>IA:</b> API do Claude, LangGraph, agentes, human-in-the-loop, RAG, embeddings, evals, MCP</li>
+         <li><b>IA:</b> API do Claude, saída estruturada, agentes, human-in-the-loop, RAG, embeddings, evals</li>
          <li><b>Automação:</b> n8n self-hosted, webhooks, APIs REST, Microsoft Graph, APIs da Meta, Bitrix24</li>
          <li><b>Dados:</b> PostgreSQL, pgvector, Supabase, SQL, Power BI, Excel, Google Sheets e Apps Script</li>
-         <li><b>Infra:</b> Docker, Redis, Langfuse, FastAPI, Ollama, VPS Linux, Git</li>
+         <li><b>Infra:</b> Docker, Ollama, VPS Linux, Git</li>
          <li><b>Linguagens:</b> JavaScript, SQL, PowerShell, Python</li>
        </ul>` },
 
   { id:"codigo", k:["python","programa","codigo","javascript","linguagem","java","sql"],
-    a:`<p>No dia a dia escrevo JavaScript dentro dos fluxos do n8n, SQL para os bancos e PowerShell para automações de TI. Em Python construí o Conciliador inteiro: agente LangGraph, API FastAPI, servidor MCP e testes.</p>
+    a:`<p>No dia a dia escrevo JavaScript dentro dos fluxos do n8n, SQL para os bancos e PowerShell para automações de TI. Em Python construí o extrator de pagamentos: chamada à API do Claude, banco PostgreSQL e um eval automatizado.</p>
        <p>Trabalho com IA ao lado na hora de programar, mas faço questão de entender o que o código faz antes de colocar em produção.</p>` },
 
   { id:"trajetoria", k:["juridic","advoc","escritorio","antes","historia","carreira","trajet","anos"],
@@ -973,19 +988,19 @@ const KB = [
 
   { id:"outras", k:["make","zapier","power automate","langchain","crewai","uipath","rpa","openai","gpt","chatgpt","gemini"],
     a:`<p>Minha ferramenta principal é o n8n, e a API que mais uso é a do Claude. Make, Zapier e Power Automate seguem a mesma lógica de gatilhos, ações e integrações por API, então a adaptação é rápida. O Power Automate, inclusive, está nos meus estudos.</p>
-       <p>LangGraph eu uso no Conciliador, com aprovação humana e estado no Redis. LangChain, só as partes que o LangGraph usa; CrewAI e UiPath não usei em projeto.</p>` },
+       <p>LangGraph e LangChain estão nos meus estudos; CrewAI e UiPath não usei em projeto.</p>` },
 
   { id:"site", k:["site","esse chat","uma ia","e ia","chatbot","como funciona","ia de verdade","voce e uma ia","robo"],
     a:`<p>Sim, eu uso IA aqui: as respostas são geradas pelo Claude a partir das informações que eu mesmo escrevi sobre mim, e ele não tem acesso a nada além disso. Se a IA estiver fora do ar, o site responde com um índice de respostas escritas por mim.</p>
        <p>Se quiser ver IA de verdade, dá uma olhada no RAG da LGPD no ${L.github}.</p>` }
 ];
 
-const CHIPS = ["Ver currículo de Lucas","O que você já automatizou?","Me fala do Conciliador","O que é o Native?","Me fala do RAG da LGPD","Quais ferramentas você usa?","Como falar com você?"];
+const CHIPS = ["Ver currículo de Lucas","O que você já automatizou?","Me fala do extrator de pagamentos","O que é o Native?","Me fala do RAG da LGPD","Quais ferramentas você usa?","Como falar com você?"];
 const RELATED = {
   sobre:["O que você já automatizou?","Como você trabalha?"],
   projetos:["Conta da conferência documental","Como foi o banco de horas?","E o bot de chamados?"],
   conferencia:["Como foi o banco de horas?","Me fala do RAG da LGPD"],
-  conciliador:["Você trabalha com agentes?","Quais ferramentas você usa?"],
+  pagamentos:["Você trabalha com agentes?","Quais ferramentas você usa?"],
   rag:["Você trabalha com agentes?","Quais ferramentas você usa?"],
   native:["O que você já automatizou?","Quais ferramentas você usa?"],
   agentes:["Me fala do RAG da LGPD","O que você já automatizou?"],
