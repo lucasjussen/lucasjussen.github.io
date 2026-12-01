@@ -628,36 +628,38 @@ erro formato  0/8           <span class="bad">antes: 3/8</span></pre>
 
   <div class="gap"></div>
 
-  <!-- 4. agente RAG -->
+  <!-- 4. RAG da Reforma Tributária -->
   <div class="stop r">
-    <section class="node" id="n-agent" data-node="Assistente de LGPD com RAG" style="--w:960px">
+    <section class="node" id="n-agent" data-node="Pergunte à Reforma Tributária (RAG)" style="--w:960px">
       <span class="port in"></span>
       <div class="node-head">
         <span class="node-ico"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span>
-        <div><div class="node-name">Assistente de LGPD</div><div class="node-type">agente com RAG, projeto público</div></div>
+        <div><div class="node-name">Pergunte à Reforma Tributária</div><div class="node-type">RAG na Cloudflare, projeto público</div></div>
         <span class="status"><span class="w">aguardando</span><span class="d">executado</span></span>
       </div>
       <div class="node-body agent-grid">
         <div>
-          <h2>Um agente que só responde o que está na lei.</h2>
-          <p class="prose">Ele responde dúvidas sobre a Lei 13.709/2018 usando apenas o texto oficial, cita o artigo e recusa o que está fora do escopo.</p>
+          <h2>Um RAG que só responde o que está na lei, e diz quando não sabe.</h2>
+          <p class="prose">Responde dúvidas sobre a LC 214/2025, a lei da Reforma Tributária (IBS, CBS e Imposto Seletivo), usando só o texto da lei e sempre citando o artigo. Roda inteiro na Cloudflare, no plano gratuito.</p>
           <ul class="qa">
-            <li><span class="qq">“O que é dado pessoal sensível?”</span><span class="qr"><b>Responde</b> e cita o Art. 5º, II.</span></li>
-            <li><span class="qq">“Quem ganha o jogo de domingo?”</span><span class="qr"><b>Recusa</b>: está fora do escopo da lei.</span></li>
+            <li><span class="qq">“O que acontece na exportação de serviços?”</span><span class="qr"><b>Responde</b> e cita o Art. 80.</span></li>
+            <li><span class="qq">“Qual a alíquota do IPTU em Curitiba?”</span><span class="qr"><b>Recusa</b>: isso não está na LC 214, e o LLM nem é chamado.</span></li>
           </ul>
+          <p class="prose" style="margin-top:14px">A lei foi quebrada por artigo, sem o texto revogado, em 673 trechos. Se a busca vem fraca, a resposta é "não encontrei" antes de gastar o modelo.</p>
+          <div class="nv-actions" style="margin-top:18px"><a class="btn ghost sm" href="https://rag-reforma.lucasjussen.workers.dev" target="_blank" rel="noopener">Testar ao vivo</a><a class="btn ghost sm" href="https://github.com/lucasjussen/rag-reforma-tributaria" target="_blank" rel="noopener">Ver código no GitHub</a></div>
         </div>
         <div>
-          <svg class="cluster" viewBox="0 0 460 212" role="img" aria-label="Agente ligado a três componentes: Claude Haiku como modelo, Ollama para embeddings locais e pgvector como base vetorial em Docker">
+          <svg class="cluster" viewBox="0 0 460 212" role="img" aria-label="Worker na Cloudflare ligado a três componentes: Llama 3.3 como modelo, bge-m3 para embeddings e Vectorize como base vetorial">
             <rect class="c-box" x="110" y="8" width="240" height="58" rx="16"/>
-            <text class="c-t" x="230" y="43" text-anchor="middle">Agente no n8n</text>
-            <g class="c-sub" style="--i:0"><path class="c-l" d="M160 66C160 96 90 82 90 112"/><circle class="c-c" cx="90" cy="136" r="24"/><path class="c-g" d="M90 126l2.4 7.2 7.6 2.6-7.6 2.6L90 146l-2.4-7.6-7.6-2.6 7.6-2.6z"/><text class="c-n" x="90" y="184" text-anchor="middle">Claude Haiku</text><text class="c-s" x="90" y="202" text-anchor="middle">modelo</text></g>
-            <g class="c-sub" style="--i:1"><path class="c-l" d="M230 66V112"/><circle class="c-c" cx="230" cy="136" r="24"/><path class="c-g" d="M219 136c3-7 5-7 7.5 0s4.5 7 7 0 4.5-7 7.5 0"/><text class="c-n" x="230" y="184" text-anchor="middle">Ollama</text><text class="c-s" x="230" y="202" text-anchor="middle">embeddings locais</text></g>
-            <g class="c-sub" style="--i:2"><path class="c-l" d="M300 66C300 96 370 82 370 112"/><circle class="c-c" cx="370" cy="136" r="24"/><g class="c-g"><ellipse cx="370" cy="129" rx="9" ry="3.6"/><path d="M361 129v14c0 2 4 3.6 9 3.6s9-1.6 9-3.6v-14M361 136c0 2 4 3.6 9 3.6s9-1.6 9-3.6"/></g><text class="c-n" x="370" y="184" text-anchor="middle">pgvector</text><text class="c-s" x="370" y="202" text-anchor="middle">base em Docker</text></g>
+            <text class="c-t" x="230" y="43" text-anchor="middle">Worker na Cloudflare</text>
+            <g class="c-sub" style="--i:0"><path class="c-l" d="M160 66C160 96 90 82 90 112"/><circle class="c-c" cx="90" cy="136" r="24"/><path class="c-g" d="M90 126l2.4 7.2 7.6 2.6-7.6 2.6L90 146l-2.4-7.6-7.6-2.6 7.6-2.6z"/><text class="c-n" x="90" y="184" text-anchor="middle">Llama 3.3 70B</text><text class="c-s" x="90" y="202" text-anchor="middle">resposta</text></g>
+            <g class="c-sub" style="--i:1"><path class="c-l" d="M230 66V112"/><circle class="c-c" cx="230" cy="136" r="24"/><path class="c-g" d="M219 136c3-7 5-7 7.5 0s4.5 7 7 0 4.5-7 7.5 0"/><text class="c-n" x="230" y="184" text-anchor="middle">bge-m3</text><text class="c-s" x="230" y="202" text-anchor="middle">embeddings</text></g>
+            <g class="c-sub" style="--i:2"><path class="c-l" d="M300 66C300 96 370 82 370 112"/><circle class="c-c" cx="370" cy="136" r="24"/><g class="c-g"><ellipse cx="370" cy="129" rx="9" ry="3.6"/><path d="M361 129v14c0 2 4 3.6 9 3.6s9-1.6 9-3.6v-14M361 136c0 2 4 3.6 9 3.6s9-1.6 9-3.6"/></g><text class="c-n" x="370" y="184" text-anchor="middle">Vectorize</text><text class="c-s" x="370" y="202" text-anchor="middle">base vetorial</text></g>
           </svg>
           <div class="eval">
-            <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <p><b id="evalN">10/10</b> casos aprovados no eval automatizado.</p>
-            <p class="fine">O mais útil não foi a nota: o eval mostrou que o agente às vezes respondia sem consultar a base.</p>
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p><b id="evalN">20/20</b> perguntas com o artigo certo entre os 5 trechos buscados.</p>
+            <p class="fine">85% com o artigo certo em 1º lugar, 95% das respostas citando o artigo e 5 de 5 perguntas fora da lei recusadas. A busca e a resposta são medidas separadamente.</p>
           </div>
         </div>
       </div>
@@ -793,12 +795,12 @@ erro formato  0/8           <span class="bad">antes: 3/8</span></pre>
       </div>
       <div class="node-body">
         <dl class="tools">
-          <div><dt>IA</dt><dd>API do Claude, saída estruturada em JSON, agentes com ferramentas, human-in-the-loop, RAG, embeddings e evals</dd></div>
+          <div><dt>IA</dt><dd>API do Claude, Workers AI, saída estruturada em JSON, agentes com ferramentas, human-in-the-loop, RAG, embeddings, busca vetorial e evals</dd></div>
           <div><dt>Automação</dt><dd>n8n self-hosted, webhooks, APIs REST, Microsoft Graph, APIs da Meta e Bitrix24</dd></div>
           <div><dt>Dados</dt><dd>PostgreSQL, pgvector, Supabase, SQL, Power BI, Google Sheets e Apps Script</dd></div>
-          <div><dt>Infraestrutura</dt><dd>Docker, Ollama, VPS Linux e Git</dd></div>
+          <div><dt>Infraestrutura</dt><dd>Cloudflare Workers e Vectorize, Docker, Ollama, VPS Linux e Git</dd></div>
           <div><dt>Linguagens</dt><dd>JavaScript, SQL, PowerShell e Python</dd></div>
-          <div><dt>Próximos passos</dt><dd>RAG da Reforma Tributária com Cloudflare Workers AI e Vectorize</dd></div>
+          <div><dt>Próximos passos</dt><dd>Reranking no RAG e saída estruturada via tool use</dd></div>
         </dl>
         <p class="sub">Certificados da Claude Academy (Anthropic), novembro de 2026</p>
         <ul class="certs">
@@ -910,11 +912,12 @@ const KB = [
        <p>Resultado: <b>cerca de 3 dias de trabalho devolvidos por ciclo</b>.</p>
        <p class="tag">n8n · Microsoft Graph · Claude API · Bitrix24</p>` },
 
-  { id:"rag", k:["rag","lgpd","eval","avalia","vetor","embedding","pgvector","ollama","busca semantica"],
-    a:`<p>Construí um assistente que responde dúvidas sobre a <b>LGPD</b> apenas com base no texto oficial da lei, citando o artigo, e recusa o que está fora do escopo.</p>
-       <p>O que mais me ensinou foi medir: criei um <b>eval automatizado de 10 casos</b> (10/10). E mesmo com nota máxima, ele revelou quando o agente respondia sem consultar a base, um problema que a nota sozinha escondia.</p>
-       <p class="tag">n8n · Ollama · PostgreSQL/pgvector · Docker · Claude</p>
-       <p>Código e detalhes no ${L.github}.</p>` },
+  { id:"rag", k:["rag","reforma","tributari","ibs","cbs","imposto seletivo","lc 214","214","lgpd","eval","avalia","vetor","vectorize","embedding","cloudflare","workers ai","busca semantica"],
+    a:`<p>Construí um RAG que responde dúvidas sobre a <b>Reforma Tributária</b> (LC 214/2025: IBS, CBS e Imposto Seletivo) usando só o texto da lei, sempre citando o artigo. Se a lei não responde, ele diz que não encontrou.</p>
+       <p>Roda inteiro na <b>Cloudflare</b>, no plano gratuito: Workers AI gera os embeddings (bge-m3) e a resposta (Llama 3.3), e o Vectorize guarda os 673 trechos da lei, quebrada por artigo e sem o texto revogado. Se a busca vem fraca, a resposta é "não encontrei" antes de chamar o modelo.</p>
+       <p>No eval, a busca trouxe o artigo certo entre os 5 primeiros em <b>20 de 20</b> perguntas, 95% das respostas citaram o artigo certo e as 5 perguntas fora da lei foram recusadas.</p>
+       <p class="tag">Cloudflare Workers · Workers AI · Vectorize · Python · Evals</p>
+       <p><a href="https://rag-reforma.lucasjussen.workers.dev" target="_blank" rel="noopener">Testar ao vivo</a> · <a href="https://github.com/lucasjussen/rag-reforma-tributaria" target="_blank" rel="noopener">código no GitHub</a></p>` },
 
   { id:"native", k:["native","iphone","windows","phone link","vincular","airdrop","bluetooth","notificac","c#","csharp",".net","dotnet","wpf","app pessoal","projeto pessoal"],
     a:`<p>O <b>Native</b> é um app para Windows que eu fiz para usar o iPhone no PC do jeito que funciona no Mac: notificações com banners, códigos de 2FA copiados sozinhos, player de mídia com mini player, espelhamento via AirPlay e um compartilhamento de arquivos no estilo do AirDrop.</p>
@@ -947,10 +950,10 @@ const KB = [
 
   { id:"stack", k:["ferramenta","stack","tecnolog","usa","sabe","n8n","api","integra","webhook","docker","excel","sheets","apps script"],
     a:`<ul>
-         <li><b>IA:</b> API do Claude, saída estruturada, agentes, human-in-the-loop, RAG, embeddings, evals</li>
+         <li><b>IA:</b> API do Claude, Workers AI, saída estruturada, agentes, human-in-the-loop, RAG, busca vetorial, evals</li>
          <li><b>Automação:</b> n8n self-hosted, webhooks, APIs REST, Microsoft Graph, APIs da Meta, Bitrix24</li>
          <li><b>Dados:</b> PostgreSQL, pgvector, Supabase, SQL, Power BI, Excel, Google Sheets e Apps Script</li>
-         <li><b>Infra:</b> Docker, Ollama, VPS Linux, Git</li>
+         <li><b>Infra:</b> Cloudflare Workers e Vectorize, Docker, Ollama, VPS Linux, Git</li>
          <li><b>Linguagens:</b> JavaScript, SQL, PowerShell, Python</li>
        </ul>` },
 
@@ -992,18 +995,18 @@ const KB = [
 
   { id:"site", k:["site","esse chat","uma ia","e ia","chatbot","como funciona","ia de verdade","voce e uma ia","robo"],
     a:`<p>Sim, eu uso IA aqui: as respostas são geradas pelo Claude a partir das informações que eu mesmo escrevi sobre mim, e ele não tem acesso a nada além disso. Se a IA estiver fora do ar, o site responde com um índice de respostas escritas por mim.</p>
-       <p>Se quiser ver IA de verdade, dá uma olhada no RAG da LGPD no ${L.github}.</p>` }
+       <p>Se quiser ver IA de verdade, teste o <a href="https://rag-reforma.lucasjussen.workers.dev" target="_blank" rel="noopener">RAG da Reforma Tributária</a> ao vivo.</p>` }
 ];
 
-const CHIPS = ["Ver currículo de Lucas","O que você já automatizou?","Me fala do extrator de pagamentos","O que é o Native?","Me fala do RAG da LGPD","Quais ferramentas você usa?","Como falar com você?"];
+const CHIPS = ["Ver currículo de Lucas","O que você já automatizou?","Me fala do extrator de pagamentos","O que é o Native?","Me fala do RAG da Reforma","Quais ferramentas você usa?","Como falar com você?"];
 const RELATED = {
   sobre:["O que você já automatizou?","Como você trabalha?"],
   projetos:["Conta da conferência documental","Como foi o banco de horas?","E o bot de chamados?"],
-  conferencia:["Como foi o banco de horas?","Me fala do RAG da LGPD"],
+  conferencia:["Como foi o banco de horas?","Me fala do RAG da Reforma"],
   pagamentos:["Você trabalha com agentes?","Quais ferramentas você usa?"],
   rag:["Você trabalha com agentes?","Quais ferramentas você usa?"],
   native:["O que você já automatizou?","Quais ferramentas você usa?"],
-  agentes:["Me fala do RAG da LGPD","O que você já automatizou?"],
+  agentes:["Me fala do RAG da Reforma","O que você já automatizou?"],
   horas:["E o bot de chamados?","Quais ferramentas você usa?"],
   bot:["Como foi o banco de horas?","Como falar com você?"],
   stack:["Você programa em Python?","O que você já automatizou?"],
@@ -1029,7 +1032,7 @@ function findAnswer(q){
   }
   if(best) return { html:best.a, id:best.id };
   return { id:null, html:`<p>Essa eu ainda não respondo por aqui, mas posso te contar na conversa. Me chama no ${L.wa} ou no ${L.linkedin}.</p>
-     <p>Por aqui, posso falar dos meus projetos, das ferramentas que uso, do RAG da LGPD ou da minha trajetória.</p>` };
+     <p>Por aqui, posso falar dos meus projetos, das ferramentas que uso, do RAG da Reforma Tributária ou da minha trajetória.</p>` };
 }
 
 /* ============================================================
@@ -1082,8 +1085,8 @@ function countUp(el){
 }
 function runEval(){
   const dots = $$("#n-agent .dots i"), n = $("#evalN");
-  if(reduced){ dots.forEach(d=>d.classList.add("on")); n.textContent = "10/10"; return; }
-  dots.forEach((d,i)=>setTimeout(()=>{ d.classList.add("on"); n.textContent = (i+1)+"/10"; }, 500+i*110));
+  if(reduced){ dots.forEach(d=>d.classList.add("on")); n.textContent = dots.length+"/"+dots.length; return; }
+  dots.forEach((d,i)=>setTimeout(()=>{ d.classList.add("on"); n.textContent = (i+1)+"/"+dots.length; }, 500+i*70));
 }
 const HOOKS = {
   "n-trigger": () => showJSON($("#trigJson"), TRIG),
@@ -1098,7 +1101,7 @@ function exec(el){
   el.classList.add("done");
   const h = HOOKS[el.id]; if(h) h();
 }
-if(!reduced){ $$("#n-perfil .num").forEach(n=>n.textContent="0"); $("#evalN").textContent = "0/10"; }
+if(!reduced){ $$("#n-perfil .num").forEach(n=>n.textContent="0"); $("#evalN").textContent = "0/" + $$("#n-agent .dots i").length; }
 
 /* ============================================================
    Native: demo de arquivos (PC → iPhone → PC)
